@@ -55,7 +55,7 @@ const Plant = struct {
         const hurtAmount: u8 = switch (day) {
             0 => 1,
             1, 2, 3 => 3,
-            else => 5,
+            else => 10,
         };
         // straight up learning about unsigned ints today
         // the error pointed out self.n_health = 0 though
@@ -100,17 +100,50 @@ pub fn user_input(io: std.Io, s_txt: []u8) ?[]const u8 { // returns arr of chars
     // lol so i had problems with the length of the string again
     // but that's bc i copy pasted the powershell version
     // into here, which is using linux
-    // which doesn't have that problem
+    // which doesn't have that problem7
     var n_len: usize = 0;
     if (s_line.len > N_MAX_CHARS) {
         n_len = N_MAX_CHARS;
     } else {
         n_len = s_line.len;
     }
-
     std.mem.copyForwards(u8, s_txt, s_line[0..n_len]);
 
     return s_txt[0..n_len];
+
+    //GEMINI this was a quick fix to get this working for a
+    // family member so he could demo it on his computer
+
+    // strips trailing \r on Windows PowerShell while still working on Linux \n
+    //const s_clean = std.mem.trimEnd(u8, s_line, "\r");
+    //const n_len = if (s_clean.len > N_MAX_CHARS)N_MAX_CHARS else s_clean.len;
+
+    //std.mem.copyForwards(u8, s_txt, s_clean[0..n_len]);
+
+    //return s_txt[0..n_len];
+}
+
+pub fn read(day: u8) void {
+    print("do i know what day it is today? {any}\n", .{day});
+    // i tried putting []u8 as the type but then the compiler said
+    // it received "*const [156:0]u8" rather than []u8 so i
+    // put *const [_]u8 (const pointer to an editable array i think)
+    // but apparently zig can't infer lengths of arrays from
+    // switch expressions. duck.ai said it would coerce
+    // *const []u8 to []const u8, a readonly array, but no
+    // instead im just gonna put approximately a bazillion
+    // spaces so the message length is always the same
+    // and i dont have that inferring problem
+    const hint: *const [323]u8 = switch (day) {
+        // by the end, the player will know what to do
+        0 => "The flora of the earth require sunlight, carbon dioxide, and \"water\" to photosynthesize. When cooped up indoors, humans are the way they get that last one.\n                                                                                                                                                                      \n",
+        // let's tell the player what they SHOULD have done on day 1
+        1 => "Calm down a scared or ecstatic plant with a simple \"pet\" on the top or on any of the outer leaves. \nDo not be alarmed if your little green friend shakes a bit, it's probably overjoyed at the sight of you!\n                                                                                                                     \n",
+        // let's skip day 1 and do day 5
+        2 => "Plants are neither malicious nor deceptive, but curious. A vine searches for a branch to latch onto, a potato might reach out until it finds soil, but some special ones simply ask questions. Take care to \"answer\" your plant with a smile on your face and a gentle precision decorating your speech.                          \n",
+        else => "                                                                                                                                                                                                                                                                                                                                  \n",
+    };
+    print("{s}", .{hint});
 }
 
 pub fn main(init: std.process.Init) !void {
@@ -147,6 +180,9 @@ pub fn main(init: std.process.Init) !void {
         } else if (std.mem.eql(u8, s_user_txt, "B")) {
             print("CURRENT STATE BEFORE BOOK: \n{f}\n", .{myplant});
             print("{s}\n", .{s_user_txt});
+
+            read(n_day);
+
             print("you read a bit, but you didn't help the plant\n", .{});
             myplant.hurtPlant(n_day);
         } else {
