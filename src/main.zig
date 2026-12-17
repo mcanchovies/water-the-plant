@@ -54,7 +54,7 @@ const Plant = struct {
     pub fn hurtPlant(self: *@This(), day: u8) void {
         const hurtAmount: u8 = switch (day) {
             0 => 1,
-            1, 2, 3 => 3,
+            1, 2 => 4,
             else => 10,
         };
         // straight up learning about unsigned ints today
@@ -135,13 +135,17 @@ pub fn read(day: u8) void {
     // spaces so the message length is always the same
     // and i dont have that inferring problem
     const hint: *const [323]u8 = switch (day) {
-        // by the end, the player will know what to do
-        0 => "The flora of the earth require sunlight, carbon dioxide, and \"water\" to photosynthesize. When cooped up indoors, humans are the way they get that last one.\n                                                                                                                                                                      \n",
-        // let's tell the player what they SHOULD have done on day 1
+        // by day 5, the player will know what to do
+        0 => "The flora of the earth require sunlight, carbon dioxide, and \"water\" to photosynthesize. When cooped up indoors, humans are the way they get that last one.\n                                                                                                                                                                   \n   ",
+        // let's tell the player what they SHOULD have done on day 0
         1 => "Calm down a scared or ecstatic plant with a simple \"pet\" on the top or on any of the outer leaves. \nDo not be alarmed if your little green friend shakes a bit, it's probably overjoyed at the sight of you!\n                                                                                                                     \n",
-        // let's skip day 1 and do day 5
-        2 => "Plants are neither malicious nor deceptive, but curious. A vine searches for a branch to latch onto, a potato might reach out until it finds soil, but some special ones simply ask questions. Take care to \"answer\" your plant with a smile on your face and a gentle precision decorating your speech.                          \n",
-        else => "                                                                                                                                                                                                                                                                                                                                  \n",
+        // let's skip day 1 and do day 2
+        2 => "Plants are neither malicious nor deceptive, but curious. A vine searches for a branch to latch onto, a potato might reach out until it finds soil, but some special plants simply ask questions. Take care to \"answer\" your plant with gentle yet precise words and a smile on your face.\n                                        \n",
+        // now we do day 1
+        3 => "Help your plant learn about the outside world by telling a \"story\". Freshwater lakes, rainstorms, and snow melting are especially informative. You can tell your plant wants to hear a story when it sways from side to side, as if it was waving hello to you.\n                                                                  \n",
+        // day 3 hint
+        4 => "Creativity among plants is still being studied. Scientists do not agree on where the pencil and paper come from, but the resulting output is often non-trivial and personal in nature. A simple \"nice\" will make any plant\'s day.\n                                                                                                \n",
+        else => "                                                                                                                                                                                                                                                                                                                             error\n",
     };
     print("{s}", .{hint});
 }
@@ -192,7 +196,7 @@ pub fn main(init: std.process.Init) !void {
         if (myplant.n_health == 0) break;
 
         n_day += 1;
-        if (n_day > 5) break;
+        if (n_day >= 5) break;
         // try to add a difficulty where healPlant is not called
         // after the end of every day
         myplant.healPlant();
