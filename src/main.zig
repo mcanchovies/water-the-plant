@@ -51,6 +51,32 @@ const Plant = struct {
         }
     }
 
+    pub fn help(self: *@This(), io: std.Io, day: u8, s_empty_buff: []u8) void {
+        _ = self;
+        switch (day) {
+            0 => print("Two small leaves poke out from the dirt. As you lean in closer, the sprout starts jittering violently. The closer you get, the more it moves.\n", .{}),
+            1 => print("Under the leaves, a green shoot has risen from the soil, about an inch tall. It notices you and starts bending ever so slightly, first to the right, straightening upright, and then bending once more to the left. It continues repeating this movement, steadily and smoothly. Right, left, right, left, right, left.\n", .{}),
+            2 => print("Since yesterday, it has trippled in size. There is small bud on the top today, no larger than a pinhead. It turns to you and begins to point before shaking. Shaking becomes a vibrating and then the vibrating almost dissapears. What's left is a soft blur around the stalk, like how a guitar string looks after being plucked. A low-pitched sound is coming from it's general direction.\n\nYou bend down to hear the sound better, but it starts getting quieter before it stops. You cup your ear, but still, nothing happens.\n\nStrangely, it is still pointing at you, then it starts making sound again:\n\n\"What does water do?\" \n", .{}),
+            3 => print("It's about 6 or so inches tall now, more leaves have appeared, and the the bud has swollen up to the size of an olive. Nothing happens when you walk closer. A white card sits on the ground, resting on the stem of the plant. You look closer.\n\nMy Fanart:\n\no|<\n", .{}),
+            4 => print("It's a whole foot tall now. The grape-sized bud doesn't even look at you, simply pointing towards the sun like a normal plant.\n", .{}),
+            else => print("else", .{}),
+        }
+
+        print("What will you do? > ", .{});
+        const action = user_input(io, s_empty_buff) orelse return;
+        print("{s}", .{action});
+    }
+    // help
+    // help(self: *@This(), io, day, buffer) {
+    // check day and print related dialogue
+    // txt = bufferinput()
+    // if txt is this
+    // do that
+    // else if txt is this other
+    // do that other
+    // else hurt plant
+    // }
+
     pub fn hurtPlant(self: *@This(), day: u8) void {
         const hurtAmount: u8 = switch (day) {
             0 => 1,
@@ -180,7 +206,8 @@ pub fn main(init: std.process.Init) !void {
 
         if (std.mem.eql(u8, s_user_txt, "A")) {
             print("CURRENT STATE BEFORE HELP: \n{f}\n", .{myplant});
-            myplant.debugHelp(io, n_day, s_txt_space);
+            // myplant.debugHelp(io, n_day, s_txt_space);
+            myplant.help(io, n_day, s_txt_space);
         } else if (std.mem.eql(u8, s_user_txt, "B")) {
             print("CURRENT STATE BEFORE BOOK: \n{f}\n", .{myplant});
             print("{s}\n", .{s_user_txt});
