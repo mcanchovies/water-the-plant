@@ -4,6 +4,8 @@ const print = std.debug.print;
 // passing this around in params is a pain, this is just better here, right?
 const N_MAX_CHARS: u8 = 32;
 
+var debugMode: bool = false;
+
 // first written struct, eeeeek!
 // note, vars end in ";" not ,
 // putting const makes this a "container level var"
@@ -31,7 +33,7 @@ const Plant = struct {
     pub fn setDesire(self: *@This(), day: u8) void {
         if (std.enums.fromInt(@TypeOf(self.o_desire), day)) |desire| {
             self.o_desire = desire;
-            print("new desire is: {any}\n", .{self.o_desire});
+            if (debugMode) print("new desire is: {any}\n", .{self.o_desire});
         } else {
             // it forgot to add a fallback value
             // you can't print enums with no value
@@ -79,15 +81,21 @@ const Plant = struct {
             self.o_desire == .answer)
         {
             print("\"Usually it's fine, I only want to give you good water. It's refreshing.\"\n", .{});
-            print("\"Oh, I had an umbrella ready.\"\n", .{});
-            print("\"Yeah, you don't need that.\"\n", .{});
+            print("\"Oh, I had an umbrella ready. You know, in case you poured water on me to kill me.\"\n", .{});
+            print("\"Yeah, you don't need that. Water's pretty chill actually. Do you want some?\"\n", .{});
             print("The questions stop.\n", .{});
+        } else if (std.mem.eql(u8, action, "goodjob") and
+            self.o_desire == .show_art)
+        {
+            print("No noticeable change can be seen in the plant. You pin the card to the fridge alongside the bills.\n", .{});
+        } else if (std.mem.eql(u8, action, "water") and
+            self.o_desire == .water)
+        {
+            print("The bud opens.\n", .{});
         } else {
-            print("invalid input, hurting plant now\n", .{});
+            if (debugMode) print("wrong input, hurting plant now\n", .{});
             self.hurtPlant(day);
         }
-
-        print("after day {d}, health:{d}\n", .{ day, self.n_health });
     }
     // help
     // help(self: *@This(), io, day, buffer) {
@@ -117,7 +125,7 @@ const Plant = struct {
         } else {
             self.n_health -= hurtAmount;
         }
-        print("plont hort, health: {d}\n", .{self.n_health});
+        if (debugMode) print("plont hort, health: {d}\n", .{self.n_health});
     }
 
     pub fn healPlant(self: *@This()) void {
@@ -173,7 +181,7 @@ pub fn user_input(io: std.Io, s_txt: []u8) ?[]const u8 { // returns arr of chars
 }
 
 pub fn read(day: u8) void {
-    print("do i know what day it is today? {any}\n", .{day});
+    if (debugMode) print("do i know what day it is today? {any}\n", .{day});
     // i tried putting []u8 as the type but then the compiler said
     // it received "*const [156:0]u8" rather than []u8 so i
     // put *const [_]u8 (const pointer to an editable array i think)
@@ -185,7 +193,7 @@ pub fn read(day: u8) void {
     // and i dont have that inferring problem
     const hint: *const [323]u8 = switch (day) {
         // by day 5, the player will know what to do
-        0 => "The flora of the earth require sunlight, carbon dioxide, and \"water\" to photosynthesize. When cooped up indoors, humans are the way they get that last one.\n                                                                                                                                                                   \n   ",
+        0 => "The flora of the earth require sunlight, carbon dioxide, and \"water\" to photosynthesize. When cooped up indoors, humans are the way they get that last one.\n\nRecent scientific research has gathered that certain plants don't necessarily need daily watering, but daily love.                                                   \n",
         // let's tell the player what they SHOULD have done on day 0
         1 => "Calm down a scared or ecstatic plant with a simple \"pet\" on the top or on any of the outer leaves. \nDo not be alarmed if your little green friend shakes a bit, it's probably overjoyed at the sight of you!\n                                                                                                                     \n",
         // let's skip day 1 and do day 2
@@ -193,7 +201,7 @@ pub fn read(day: u8) void {
         // now we do day 1
         3 => "Help your plant learn about the outside world by telling a \"story\". Freshwater lakes, rainstorms, and snow melting are especially informative. You can tell your plant wants to hear a story when it sways from side to side, as if it was waving hello to you.\n                                                                  \n",
         // day 3 hint
-        4 => "Creativity among plants is still being studied. Scientists do not agree on where the pencil and paper come from, but the resulting output is often non-trivial and personal in nature. A simple \"nice\" will make any plant\'s day.\n                                                                                                \n",
+        4 => "Creativity among plants is still being studied. Scientists do not agree on where the pencil and paper come from, but the resulting output is often non-trivial and personal in nature. A simple \"good job\" will make any plant\'s day.\n                                                                                            \n",
         else => "                                                                                                                                                                                                                                                                                                                             error\n",
     };
     print("{s}", .{hint});
@@ -216,41 +224,53 @@ pub fn main(init: std.process.Init) !void {
         // if not then we panic i think
         .o_desire = undefined,
     };
+    print("debugMode? > ", .{});
+    const claim_to_godhood = user_input(io, s_txt_space) orelse {
+        print("input error, main()\n", .{});
+        return;
+    };
+    if (std.mem.eql(u8, claim_to_godhood, "yes")) debugMode = true;
+
+    print("\nHealth: {d}.\n", .{myplant.n_health});
 
     while (true) {
         myplant.setDesire(n_day);
-        print("\nday {d} today,\ndo you want to help the plant grow (\"A\") or seek guidance (\"B\")?\n", .{n_day});
+        print("\nIt is day {d} today.\nDo you want to help the plant grow (\"A\") or seek guidance (\"B\")?\n", .{n_day});
         print("A/B ?\n", .{});
 
-        const s_user_txt = user_input(io, s_txt_space) orelse return;
+        const s_user_txt = user_input(io, s_txt_space) orelse {
+            print("input error, main()\n", .{});
+            return;
+        };
         if (std.mem.eql(u8, s_user_txt, "bye")) {
             break;
         }
 
         if (std.mem.eql(u8, s_user_txt, "A")) {
-            print("CURRENT STATE BEFORE HELP: \n{f}\n", .{myplant});
-            // myplant.debugHelp(io, n_day, s_txt_space);
+            if (debugMode) print("CURRENT STATE BEFORE HELP: \n{f}\n", .{myplant});
+            // myplant.debugHelp(io, n_day, s_txt_space); // obsolete but like, wait do we just keep this around for posterity or do we just say it's in the git history and that's it?
             myplant.help(io, n_day, s_txt_space);
         } else if (std.mem.eql(u8, s_user_txt, "B")) {
-            print("CURRENT STATE BEFORE BOOK: \n{f}\n", .{myplant});
-            print("{s}\n", .{s_user_txt});
+            if (debugMode) print("CURRENT STATE BEFORE BOOK: \n{f}\n", .{myplant});
+            if (debugMode) print("{s}\n", .{s_user_txt});
 
             read(n_day);
 
-            print("you read a bit, but you didn't help the plant\n", .{});
+            if (debugMode) print("you read a bit, but you didn't help the plant\n", .{});
             myplant.hurtPlant(n_day);
         } else {
-            print("oof that's not an option, anyway its the next day now and you didn't help the plant\n", .{});
+            print("Oof that's not an option, anyway it's the next day now and you didn't help the plant\n", .{});
             myplant.hurtPlant(n_day);
         }
         if (myplant.n_health == 0) break;
 
+        print("\n\nAfter day {d}, health: {d}.\n", .{ n_day, myplant.n_health });
         n_day += 1;
         if (n_day >= 5) break;
         // try to add a difficulty where healPlant is not called
         // after the end of every day
         myplant.healPlant();
-        print("DAYEND, plant healed unless you commented it out\n", .{});
+        if (debugMode) print("DAYEND, plant healed unless you commented it out\n", .{});
     }
 
     if (myplant.n_health == 0) {
