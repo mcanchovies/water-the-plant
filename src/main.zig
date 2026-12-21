@@ -23,6 +23,7 @@ const Plant = struct {
         water, // gift
         lol_error_haha, // professional error handling
     },
+    var b_will_use_umbrella: bool = true;
 
     // duckai generated
     // this std lib function returns an optional
@@ -54,9 +55,11 @@ const Plant = struct {
     }
 
     pub fn help(self: *@This(), io: std.Io, day: u8, s_empty_buff: []u8) void {
+        print("Will be using the umbrella = {any}\n", .{b_will_use_umbrella});
+
         switch (day) {
             0 => print("Two small leaves poke out from the dirt. As you lean in closer, the sprout starts jittering violently. The closer you get, the more it moves.\n", .{}),
-            1 => print("Under the leaves, a green shoot has risen from the soil, about an inch tall. It notices you and starts bending ever so slightly, first to the right, straightening upright, and then bending once more to the left. It continues repeating this movement, steadily and smoothly. Right, left, right, left, right, left.\n", .{}),
+            1 => print("Under the leaves, a green shoot has risen from the soil, about an inch tall. It notices you and starts bending ever-so-slightly, first to the right, straightening upright, and then bending once more to the left. It continues repeating this movement, steadily and smoothly. Right, left, right, left, right, left.\n", .{}),
             2 => print("Since yesterday, it has trippled in size. There is small bud on the top today, no larger than a pinhead. It turns to you and begins to point before shaking. Shaking becomes a vibrating and then the vibrating almost dissapears. What's left is a soft blur around the stalk, like how a guitar string looks after being plucked. A low-pitched sound is coming from it's general direction.\n\nYou bend down to hear the sound better, but it starts getting quieter before it stops. You cup your ear, but still, nothing happens.\n\nStrangely, it is still pointing at you, then it starts making sound again:\n\n\"Is water good for me?\" \n", .{}),
             3 => print("It's about 6 or so inches tall now, more leaves have appeared, and the the bud has swollen up to the size of an olive. Nothing happens when you walk closer. A white card sits on the ground, resting on the stem of the plant. You look closer.\n\nMy Fanart:\n\no|<\n", .{}),
             4 => print("It's a whole foot tall now. The grape-sized bud doesn't even look at you, simply pointing towards the sun like a normal plant.\n", .{}),
@@ -68,7 +71,9 @@ const Plant = struct {
             print("that isn't a valid input RAHH, from HELP()\n", .{});
             return;
         };
-        print("you {s}-ed\n", .{action});
+
+        if (self.o_desire != .water) print("you {s}-ed\n", .{action});
+
         if (std.mem.eql(u8, action, "pet") and
             self.o_desire == .pet)
         {
@@ -80,18 +85,32 @@ const Plant = struct {
         } else if (std.mem.eql(u8, action, "answer") and
             self.o_desire == .answer)
         {
+            b_will_use_umbrella = false;
             print("\"Usually it's fine, I only want to give you good water. It's refreshing.\"\n", .{});
-            print("\"Oh, I had an umbrella ready. You know, in case you poured water on me to kill me.\"\n", .{});
+            print("\"Oh, I had an umbrella ready.\" *pulls out umbrella from literally nowhere* \" You know, in case you poured water on me to kill me.\"\n", .{});
             print("\"Yeah, you don't need that. Water's pretty chill actually. Do you want some?\"\n", .{});
             print("The questions stop.\n", .{});
         } else if (std.mem.eql(u8, action, "goodjob") and
             self.o_desire == .show_art)
         {
             print("No noticeable change can be seen in the plant. You pin the card to the fridge alongside the bills.\n", .{});
+            self.n_health += 1;
+            // it already increments every day so this lets you know
+            // that praising the plant makes it feel happy or whatever
         } else if (std.mem.eql(u8, action, "water") and
-            self.o_desire == .water)
+            self.o_desire == .water and
+            !b_will_use_umbrella)
         {
+            print("Water falls, on the plant and its leaves until it finally reaches the ground around it.\n", .{});
             print("The bud opens.\n", .{});
+            print("You watered the plant.", .{});
+        } else if (std.mem.eql(u8, action, "water") and
+            self.o_desire == .water and
+            b_will_use_umbrella)
+        {
+            print("The plant starts making a high-pitched screeching sound. Startled, you pull away and find an umbrella being clutched tightly by one of the plants leaves. None of the water got to the plant. You try a few different angles, maybe the top is the wrong way, but the umbrella is used to sheild itself from the stream of water. After about 10 different tries, an idea comes to you.\n\n", .{});
+            print("After scooping up a bit of water in both hands, you try tossing the water at the plant from opposite sides. The plant keeps trying to block the water by spinning with the umbrella like a fan. Once, twice, thrice... It goes so fast it actually succeeds, however, the twisting has strained the stem.\n\n", .{});
+            print("The stalk tips and everything except for 2 small leaves at the base. Almost everything else above ground tips over the way a tall tree would. It lies there, motionless.", .{});
         } else {
             if (debugMode) print("wrong input, hurting plant now\n", .{});
             self.hurtPlant(day);
@@ -235,8 +254,8 @@ pub fn main(init: std.process.Init) !void {
 
     while (true) {
         myplant.setDesire(n_day);
-        print("\nIt is day {d} today.\nDo you want to help the plant grow (\"A\") or seek guidance (\"B\")?\n", .{n_day});
-        print("A/B ?\n", .{});
+        print("\nIt is day {d} today.\nDo you want to help the plant grow (\"a\") or seek guidance (\"b\")?\n", .{n_day});
+        print("a/b ?\n", .{});
 
         const s_user_txt = user_input(io, s_txt_space) orelse {
             print("input error, main()\n", .{});
@@ -246,11 +265,11 @@ pub fn main(init: std.process.Init) !void {
             break;
         }
 
-        if (std.mem.eql(u8, s_user_txt, "A")) {
+        if (std.mem.eql(u8, s_user_txt, "a")) {
             if (debugMode) print("CURRENT STATE BEFORE HELP: \n{f}\n", .{myplant});
             // myplant.debugHelp(io, n_day, s_txt_space); // obsolete but like, wait do we just keep this around for posterity or do we just say it's in the git history and that's it?
             myplant.help(io, n_day, s_txt_space);
-        } else if (std.mem.eql(u8, s_user_txt, "B")) {
+        } else if (std.mem.eql(u8, s_user_txt, "b")) {
             if (debugMode) print("CURRENT STATE BEFORE BOOK: \n{f}\n", .{myplant});
             if (debugMode) print("{s}\n", .{s_user_txt});
 
