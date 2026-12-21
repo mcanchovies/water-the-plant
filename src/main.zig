@@ -55,12 +55,12 @@ const Plant = struct {
     }
 
     pub fn help(self: *@This(), io: std.Io, day: u8, s_empty_buff: []u8) void {
-        print("Will be using the umbrella = {any}\n", .{b_will_use_umbrella});
+        if (debugMode) print("Will be using the umbrella = {any}\n", .{b_will_use_umbrella});
 
         switch (day) {
             0 => print("Two small leaves poke out from the dirt. As you lean in closer, the sprout starts jittering violently. The closer you get, the more it moves.\n", .{}),
             1 => print("Under the leaves, a green shoot has risen from the soil, about an inch tall. It notices you and starts bending ever-so-slightly, first to the right, straightening upright, and then bending once more to the left. It continues repeating this movement, steadily and smoothly. Right, left, right, left, right, left.\n", .{}),
-            2 => print("Since yesterday, it has trippled in size. There is small bud on the top today, no larger than a pinhead. It turns to you and begins to point before shaking. Shaking becomes a vibrating and then the vibrating almost dissapears. What's left is a soft blur around the stalk, like how a guitar string looks after being plucked. A low-pitched sound is coming from it's general direction.\n\nYou bend down to hear the sound better, but it starts getting quieter before it stops. You cup your ear, but still, nothing happens.\n\nStrangely, it is still pointing at you, then it starts making sound again:\n\n\"Is water good for me?\" \n", .{}),
+            2 => print("Since yesterday, it has trippled in size. There is small bud on the top today, no larger than a pinhead. It turns to you and begins to point before shaking. Shaking becomes a vibrating and then the vibrating almost dissapears. What's left is a soft blur around the stalk, like how a guitar string looks after being plucked. A low-pitched sound is coming from it's general direction.\nYou bend down to hear the sound better, but it starts getting quieter before it stops. You cup your ear, but still, nothing happens.\nStrangely, it is still pointing at you, then it starts making sound again:\n\"Is water good for me?\" \n", .{}),
             3 => print("It's about 6 or so inches tall now, more leaves have appeared, and the the bud has swollen up to the size of an olive. Nothing happens when you walk closer. A white card sits on the ground, resting on the stem of the plant. You look closer.\n\nMy Fanart:\n\no|<\n", .{}),
             4 => print("It's a whole foot tall now. The grape-sized bud doesn't even look at you, simply pointing towards the sun like a normal plant.\n", .{}),
             else => print("else", .{}),
@@ -71,9 +71,9 @@ const Plant = struct {
             print("that isn't a valid input RAHH, from HELP()\n", .{});
             return;
         };
+        print("\n", .{});
 
-        if (self.o_desire != .water) print("you {s}-ed\n", .{action});
-
+        if (self.o_desire != .water) print("You {s}-ed\n", .{action});
         if (std.mem.eql(u8, action, "pet") and
             self.o_desire == .pet)
         {
@@ -81,13 +81,13 @@ const Plant = struct {
         } else if (std.mem.eql(u8, action, "story") and
             self.o_desire == .story)
         {
-            print("the waving stops.\n", .{});
+            print("The waving stops.\n", .{});
         } else if (std.mem.eql(u8, action, "answer") and
             self.o_desire == .answer)
         {
             b_will_use_umbrella = false;
             print("\"Usually it's fine, I only want to give you good water. It's refreshing.\"\n", .{});
-            print("\"Oh, I had an umbrella ready.\" *pulls out umbrella from literally nowhere* \" You know, in case you poured water on me to kill me.\"\n", .{});
+            print("\"Oh, I had an umbrella ready.\" *pulls out umbrella from literally nowhere* \"You know, in case you poured water on me to kill me.\"\n", .{});
             print("\"Yeah, you don't need that. Water's pretty chill actually. Do you want some?\"\n", .{});
             print("The questions stop.\n", .{});
         } else if (std.mem.eql(u8, action, "goodjob") and
@@ -103,7 +103,7 @@ const Plant = struct {
         {
             print("Water falls, on the plant and its leaves until it finally reaches the ground around it.\n", .{});
             print("The bud opens.\n", .{});
-            print("You watered the plant.", .{});
+            print("You watered the plant.\n", .{});
         } else if (std.mem.eql(u8, action, "water") and
             self.o_desire == .water and
             b_will_use_umbrella)
@@ -130,7 +130,7 @@ const Plant = struct {
     pub fn hurtPlant(self: *@This(), day: u8) void {
         const hurtAmount: u8 = switch (day) {
             0 => 1,
-            1, 2, 3 => 4,
+            1, 2 => 4,
             else => 10,
         };
         // straight up learning about unsigned ints today
@@ -206,24 +206,24 @@ pub fn read(day: u8) void {
     // put *const [_]u8 (const pointer to an editable array i think)
     // but apparently zig can't infer lengths of arrays from
     // switch expressions. duck.ai said it would coerce
-    // *const []u8 to []const u8, a readonly array, but no
+    // *const []u8 to []const u8, a readonly array, but no that didn't work either
     // instead im just gonna put approximately a bazillion
     // spaces so the message length is always the same
     // and i dont have that inferring problem
     const hint: *const [323]u8 = switch (day) {
         // by day 5, the player will know what to do
-        0 => "The flora of the earth require sunlight, carbon dioxide, and \"water\" to photosynthesize. When cooped up indoors, humans are the way they get that last one.\n\nRecent scientific research has gathered that certain plants don't necessarily need daily watering, but daily love.                                                   \n",
+        0 => "The flora of the earth require sunlight, carbon dioxide, and \"water\" to photosynthesize. When cooped up indoors, humans are the way they get that last one.\n\nRecent scientific research has gathered that certain plants don't necessarily need daily watering, but daily love.                                                    ",
         // let's tell the player what they SHOULD have done on day 0
-        1 => "Calm down a scared or ecstatic plant with a simple \"pet\" on the top or on any of the outer leaves. \nDo not be alarmed if your little green friend shakes a bit, it's probably overjoyed at the sight of you!\n                                                                                                                     \n",
+        1 => "Calm down a scared or ecstatic plant with a simple \"pet\" on the top or on any of the outer leaves. \nDo not be alarmed if your little green friend shakes a bit, it's probably overjoyed at the sight of you!                                                                                                                       ",
         // let's skip day 1 and do day 2
-        2 => "Plants are neither malicious nor deceptive, but curious. A vine searches for a branch to latch onto, a potato might reach out until it finds soil, but some special plants simply ask questions. Take care to \"answer\" your plant with gentle yet precise words and a smile on your face.\n                                        \n",
+        2 => "Plants are neither malicious nor deceptive, but curious. A vine searches for a branch to latch onto, a potato might reach out until it finds soil, but some special plants simply ask questions. Take care to \"answer\" your plant with gentle yet precise words and a smile on your face.                                          ",
         // now we do day 1
-        3 => "Help your plant learn about the outside world by telling a \"story\". Freshwater lakes, rainstorms, and snow melting are especially informative. You can tell your plant wants to hear a story when it sways from side to side, as if it was waving hello to you.\n                                                                  \n",
+        3 => "Help your plant learn about the outside world by telling a \"story\". Freshwater lakes, rainstorms, and snow melting are especially informative. You can tell your plant wants to hear a story when it sways from side to side, as if it was waving hello to you.                                                                    ",
         // day 3 hint
-        4 => "Creativity among plants is still being studied. Scientists do not agree on where the pencil and paper come from, but the resulting output is often non-trivial and personal in nature. A simple \"good job\" will make any plant\'s day.\n                                                                                            \n",
+        4 => "Creativity among plants is still being studied. Scientists do not agree on where the pencil and paper come from, but the resulting output is often non-trivial and personal in nature. A simple \"good job\" will make any plant\'s day.                                                                                              ",
         else => "                                                                                                                                                                                                                                                                                                                             error\n",
     };
-    print("{s}", .{hint});
+    print("{s}\n", .{hint});
 }
 
 pub fn main(init: std.process.Init) !void {
@@ -250,10 +250,11 @@ pub fn main(init: std.process.Init) !void {
     };
     if (std.mem.eql(u8, claim_to_godhood, "yes")) debugMode = true;
 
-    print("\nHealth: {d}.\n", .{myplant.n_health});
+    print("Health: {d}.\n", .{myplant.n_health});
 
     while (true) {
         myplant.setDesire(n_day);
+        print("\n-----------------------------------------\n", .{});
         print("\nIt is day {d} today.\nDo you want to help the plant grow (\"a\") or seek guidance (\"b\")?\n", .{n_day});
         print("a/b ?\n", .{});
 
@@ -264,6 +265,7 @@ pub fn main(init: std.process.Init) !void {
         if (std.mem.eql(u8, s_user_txt, "bye")) {
             break;
         }
+        print("\n", .{});
 
         if (std.mem.eql(u8, s_user_txt, "a")) {
             if (debugMode) print("CURRENT STATE BEFORE HELP: \n{f}\n", .{myplant});
@@ -281,13 +283,12 @@ pub fn main(init: std.process.Init) !void {
             print("Oof that's not an option, anyway it's the next day now and you didn't help the plant\n", .{});
             myplant.hurtPlant(n_day);
         }
-        if (myplant.n_health == 0) break;
+        print("\n", .{});
 
-        print("\n\nAfter day {d}, health: {d}.\n", .{ n_day, myplant.n_health });
+        if (myplant.n_health == 0) break;
+        print("After day {d}, health: {d}.\n", .{ n_day, myplant.n_health });
         n_day += 1;
         if (n_day >= 5) break;
-        // try to add a difficulty where healPlant is not called
-        // after the end of every day
         myplant.healPlant();
         if (debugMode) print("DAYEND, plant healed unless you commented it out\n", .{});
     }
