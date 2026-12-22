@@ -180,26 +180,26 @@ pub fn user_input(io: std.Io, s_txt: []u8) ?[]const u8 { // returns arr of chars
     // but that's bc i copy pasted the powershell version
     // into here, which is using linux
     // which doesn't have that problem7
-    var n_len: usize = 0;
-    if (s_line.len > N_MAX_CHARS) {
-        n_len = N_MAX_CHARS;
-    } else {
-        n_len = s_line.len;
-    }
-    std.mem.copyForwards(u8, s_txt, s_line[0..n_len]);
+    //var n_len: usize = 0;
+    //if (s_line.len > N_MAX_CHARS) {
+    //    n_len = N_MAX_CHARS;
+    //} else {
+    //    n_len = s_line.len;
+    //}
+    //std.mem.copyForwards(u8, s_txt, s_line[0..n_len]);
 
-    return s_txt[0..n_len];
+    //return s_txt[0..n_len];
 
     //GEMINI this was a quick fix to get this working for a
     // family member so he could demo it on his computer
 
     // strips trailing \r on Windows PowerShell while still working on Linux \n
-    //const s_clean = std.mem.trimEnd(u8, s_line, "\r");
-    //const n_len = if (s_clean.len > N_MAX_CHARS)N_MAX_CHARS else s_clean.len;
+    const s_clean = std.mem.trimEnd(u8, s_line, "\r");
+    const n_len = if (s_clean.len > N_MAX_CHARS) N_MAX_CHARS else s_clean.len;
 
-    //std.mem.copyForwards(u8, s_txt, s_clean[0..n_len]);
+    std.mem.copyForwards(u8, s_txt, s_clean[0..n_len]);
 
-    //return s_txt[0..n_len];
+    return s_txt[0..n_len];
 }
 
 pub fn read(day: u8) void {
@@ -290,12 +290,12 @@ pub fn main(init: std.process.Init) !void {
         }
         print("\n", .{});
 
-        print("After day {d}, health: {d}.\n", .{ n_day, myplant.n_health });
         if (myplant.n_health == 0) break;
-        n_day += 1;
-        if (n_day >= 5) break;
         myplant.healPlant();
         if (debugMode) print("DAYEND, plant healed unless you commented it out\n", .{});
+        print("After day {d}, health: {d}.\n", .{ n_day, myplant.n_health });
+        n_day += 1;
+        if (n_day >= 5) break;
     }
 
     if (debugMode and myplant.n_health == 0) {
