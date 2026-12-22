@@ -73,7 +73,10 @@ const Plant = struct {
         };
         print("\n", .{});
 
-        if (self.o_desire != .water) print("You {s}-ed\n", .{action});
+        if (self.o_desire != .water and
+            !std.mem.eql(u8, action, "\n")) print("You {s}-ed\n", .{action});
+        if (self.o_desire != .water and
+            std.mem.eql(u8, action, "\n")) print("I think you pressed enter on accident. I don't care, that's still a wrong answer.\n", .{});
         if (std.mem.eql(u8, action, "pet") and
             self.o_desire == .pet)
         {
@@ -210,24 +213,26 @@ pub fn read(day: u8) void {
     // instead im just gonna put approximately a bazillion
     // spaces so the message length is always the same
     // and i dont have that inferring problem
+    //
+    print("You read a book about gardening, the pages are ripped, but you find a section saying:\n", .{});
     const hint: *const [323]u8 = switch (day) {
         // by day 5, the player will know what to do
-        0 => "The flora of the earth require sunlight, carbon dioxide, and \"water\" to photosynthesize. When cooped up indoors, humans are the way they get that last one.\n\nRecent scientific research has gathered that certain plants don't necessarily need daily watering, but daily love.                                                    ",
+        0 => "The flora of the earth require sunliGht, carbon dioxide, and \"water\" to photosynthesize. When cooped up indoors, humans are the way they get that last one.\n\nRecent scientific research has gathered that certain plants dOn't necessarily need daily watering, but daily love.                                                    ",
         // let's tell the player what they SHOULD have done on day 0
-        1 => "Calm down a scared or ecstatic plant with a simple \"pet\" on the top or on any of the outer leaves. \nDo not be alarmed if your little green friend shakes a bit, it's probably overjoyed at the sight of you!                                                                                                                       ",
+        1 => "Calm down a scared or ecstatic plant with a simple \"pet\" on the tOp or on any of the outer leaves. \nDo not be alarmeD if your little green friend shakes a bit, it's probably overJoyed at the sight of you!                                                                                                                       ",
         // let's skip day 1 and do day 2
-        2 => "Plants are neither malicious nor deceptive, but curious. A vine searches for a branch to latch onto, a potato might reach out until it finds soil, but some special plants simply ask questions. Take care to \"answer\" your plant with gentle yet precise words and a smile on your face.                                          ",
+        2 => "Plants are neither malicious nor deceptive, but curious. A vine searches for a branch to latch onto, a potato might reach out until it finds sOil, but some special plants simply ask questions aBout the world around them. Take care to \"answer\" your plant with gentle yet precise words and a smile on your face.              ",
         // now we do day 1
         3 => "Help your plant learn about the outside world by telling a \"story\". Freshwater lakes, rainstorms, and snow melting are especially informative. You can tell your plant wants to hear a story when it sways from side to side, as if it was waving hello to you.                                                                    ",
         // day 3 hint
-        4 => "Creativity among plants is still being studied. Scientists do not agree on where the pencil and paper come from, but the resulting output is often non-trivial and personal in nature. A simple \"good job\" will make any plant\'s day.                                                                                              ",
+        4 => "Creativity among plants is still being studied. Scientists do not agree on where the pencil and paper come from, but the resulting output is often non-trivial and personal in nature. A simple \"goodjob\" will make any plant\'s day.                                                                                               ",
         else => "                                                                                                                                                                                                                                                                                                                             error\n",
     };
     print("{s}\n", .{hint});
 }
 
 pub fn main(init: std.process.Init) !void {
-    // putting this in main rather than the input
+    // putting this in main rather than the user input
     // function means i can keep all the initializing here
     const io = init.io;
     const alloc = std.heap.page_allocator;
@@ -285,18 +290,61 @@ pub fn main(init: std.process.Init) !void {
         }
         print("\n", .{});
 
-        if (myplant.n_health == 0) break;
         print("After day {d}, health: {d}.\n", .{ n_day, myplant.n_health });
+        if (myplant.n_health == 0) break;
         n_day += 1;
         if (n_day >= 5) break;
         myplant.healPlant();
         if (debugMode) print("DAYEND, plant healed unless you commented it out\n", .{});
     }
 
-    if (myplant.n_health == 0) {
+    if (debugMode and myplant.n_health == 0) {
         print("GAME END: it died\n", .{});
-    } else {
+        print("last day: {d}\n", .{n_day}); // if 5 then thats the last day bc we set the day before checking end game condition
+    } else if (debugMode and myplant.n_health != 0) {
         print("GAME END: alive\n", .{});
+        print("last day: {d}\n", .{n_day});
     }
-    print("last day: {d}\n", .{n_day}); // if 6 then thats the last day bc we set the day before checking end game condition
+
+    // end for normal ppl
+    const s_dead_flower = // how does one draw a rosebud without ai genning one
+        \\             __
+        \\        _   / /|
+        \\       |\\  \/_/
+        \\       \_\| / __
+        \\          \/_/__\
+        \\   ____,__/__,_____,______)/\
+        \\   -,------,----,-----,---,\/
+        \\credit jgs
+        \\
+    ;
+    const s_vibrant_flower =
+        \\     _,--._.-,
+        \\    /\_r-,\_ )
+        \\ .-.) _;='_/ (.;
+        \\  \ \'     \/S )
+        \\   L.'-. _.'|-'
+        \\  <_`-'\'_.'/
+        \\    `'-._( \
+        \\     ___   \\,      ___
+        \\     \ .'-. \\   .-'_. /
+        \\      '._' '.\\/.-'_.'
+        \\         '--``\('--'
+        \\  credit snd   \\
+        \\               `\\,
+        \\                 \|
+    ;
+
+    if (myplant.n_health == 0) {
+        print("{s}\n", .{s_dead_flower});
+        switch (n_day) {
+            2 => print("Friendly reminder that this is the death message you get when you literally do nothing but spam the enter key. If you want to die so badly then just do that next time.\n", .{}),
+            3 => print("Obviously, you haven't been reading the hints that closely. There is *no space* for error.\n", .{}),
+            4 => print("Allow me hand you the diploma from Horrible Gardener's University for your degree in Trying Really Really Hard Not To Kill Plants And Still Failing Somehow.\n", .{}),
+            else => print("haxxor detected\n", .{}),
+        }
+    }
+    if (myplant.n_health != 0) print("{s}\n", .{s_vibrant_flower});
+    print("Press enter to end game > ", .{});
+    _ = user_input(io, s_txt_space); //
 }
