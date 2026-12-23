@@ -61,11 +61,11 @@ const Plant = struct {
             0 => print("Two small leaves poke out from the dirt. As you lean in closer, the sprout starts jittering violently. The closer you get, the more it moves.\n", .{}),
             1 => print("Under the leaves, a green shoot has risen from the soil, about an inch tall. It notices you and starts bending ever-so-slightly, first to the right, straightening upright, and then bending once more to the left. It continues repeating this movement, steadily and smoothly. Right, left, right, left, right, left.\n", .{}),
             2 => {
-                print("Since yesterday, it has trippled in size. There is small bud on the top today, no larger than a pinhead. It turns to you and begins to point before shaking. Shaking becomes a vibrating and then the vibrating almost dissapears. What's left is a soft blur around the stalk, like how a guitar string looks after being plucked. A low-pitched sound is coming from it's general direction.\n", .{});
+                print("Since yesterday, it has tripled in size. There is small bud on the top today, no larger than a pinhead. It turns to you and begins to point before shaking. Shaking becomes a vibrating and then the vibrating almost disappears. What's left is a soft blur around the stalk, like how a guitar string looks after being plucked. A low-pitched sound is coming from it's general direction.\n", .{});
                 try io.sleep(.fromMilliseconds(75), .awake);
                 print("You bend down to hear the sound better, but it starts getting quieter before it stops. You cup your ear, but still, nothing happens.\n", .{});
                 try io.sleep(.fromMilliseconds(75), .awake);
-                print("Strangely, it is still pointing at you, then it starts making sound again:\n", .{});
+                print("Strangely, it is still pointing at you, then it starts making sound again. In a soft voice you hear the words:\n", .{});
                 try io.sleep(.fromMilliseconds(75), .awake);
                 print("\"Is water good for me?\"\n", .{});
             },
@@ -116,7 +116,8 @@ const Plant = struct {
             print("\"Yeah, you don't need that. Water's pretty chill actually. Do you want some?\"\n", .{});
             print("The questions stop.\n", .{});
             try io.sleep(.fromMilliseconds(75), .awake);
-        } else if (std.mem.eql(u8, action, "goodjob") and
+        } else if ((std.mem.eql(u8, action, "goodjob") or
+            std.mem.eql(u8, action, "GOODJOB")) and
             self.o_desire == .show_art)
         {
             print("No noticeable change can be seen in the plant. You pin the card to the fridge alongside the bills.\n", .{});
@@ -142,13 +143,15 @@ const Plant = struct {
             try io.sleep(.fromMilliseconds(75), .awake);
             print("After scooping up a bit of water in both hands, you try tossing the water at the plant from opposite sides. The plant keeps trying to block the water by spinning with the umbrella like a fan. Once, twice, thrice... It goes so fast it actually succeeds, however, the twisting has strained the stem.\n\n", .{});
             try io.sleep(.fromMilliseconds(75), .awake);
-            print("The stalk tips and everything except for 2 small leaves at the base. Almost everything else above ground tips over the way a tall tree would. It lies there, motionless.", .{});
+            print("The stalk tips and everything except for 2 small leaves at the base. Almost everything else above ground tips over the way a tall tree would. It lies there, motionless.\n", .{});
             try io.sleep(.fromMilliseconds(75), .awake);
+            self.hurtPlant(day);
         } else {
             if (debugMode) print("wrong input, hurting plant now\n", .{});
             try io.sleep(.fromMilliseconds(75), .awake);
             self.hurtPlant(day);
         }
+        print("\n", .{});
     }
     // help
     // help(self: *@This(), io, day, buffer) {
@@ -253,7 +256,7 @@ pub fn read(io: std.Io, day: u8) !void {
         // let's tell the player what they SHOULD have done on day 0
         1 => "Calm down a scared or ecstatic plant with a simple \"pet\" on the tOp or on any of the outer leaves. \nDo not be alarmeD if your little green friend shakes a bit, it's probably overJoyed at the sight of you!                                                                                                                       ",
         // let's skip day 1 and do day 2
-        2 => "Plants are neither malicious nor deceptive, but curious. A vine searches for a branch to latch onto, a potato might reach out until it finds sOil, but some special plants simply ask questions aBout the world around them. Take care to \"answer\" your plant with gentle yet precise words and a smile on your face.              ",
+        2 => "Plants are neither malicious nor deceptive, but curious. A vine searches for a branch to latch onto, a potato might reach out until it finds sOil, but some special plants simply ask questions aBout the world around them. Take care to sincerely \"answer\" your plant with gentle yet precise words and a smile on your face.    ",
         // now we do day 1
         3 => "Help your plant learn about the outside world by telling a \"story\". Freshwater lakes, rainstorms, and snow melting are especially informative. You can tell your plant wants to hear a story when it sways from side to side, as if it was waving hello to you.                                                                    ",
         // day 3 hint
@@ -346,7 +349,7 @@ pub fn main(init: std.process.Init) !void {
 
     // end for normal ppl
     const s_dead_flower = // how does one draw a rosebud without ai genning one
-        \\
+        \\ Here lies a dead flower.
         \\             __
         \\        _   / /|
         \\       |\\  \/_/
@@ -354,10 +357,10 @@ pub fn main(init: std.process.Init) !void {
         \\          \/_/__\
         \\   ____,__/__,_____,______)/\
         \\   -,------,----,-----,---,\/
-        \\credit jgs
+        \\ art credit: jgs
     ;
     const s_vibrant_flower =
-        \\
+        \\ You win!
         \\     _,--._.-,
         \\    /\_r-,\_ )
         \\ .-.) _;='_/ (.;
@@ -369,16 +372,16 @@ pub fn main(init: std.process.Init) !void {
         \\     \ .'-. \\   .-'_. /
         \\      '._' '.\\/.-'_.'
         \\         '--``\('--'
-        \\  credit snd   \\
+        \\               \\
         \\               `\\,
-        \\                 \|
+        \\ art credit: snd \|
     ;
 
     if (myplant.n_health == 0) {
         print("{s}\n\n", .{s_dead_flower});
         try io.sleep(.fromMilliseconds(75), .awake);
         switch (n_day) {
-            2 => print("Friendly reminder that this is the death message you get when you literally do nothing but spam the enter key. If you want to die so badly then just do that next time.\n", .{}),
+            2 => print("Friendly reminder that this is the death message you get when you literally do nothing. If you arrived here by doing more than nothing, then that is simply a testament to how horrible you are playing right now.\n", .{}),
             3 => print("Obviously, you haven't been reading the hints that closely. There is *no space* for error.\n", .{}),
             4 => print("Allow me hand you the diploma from Horrible Gardener's University for your degree in Trying Really Really Hard Not To Kill Plants And Still Failing Somehow.\n", .{}),
             else => print("haxxor detected\n", .{}),
