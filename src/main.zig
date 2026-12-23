@@ -46,7 +46,7 @@ const Plant = struct {
     pub fn debugHelp(self: *@This(), io: std.Io, day: u8, s_empty_buff: []u8) void {
         print("will you help (\"help\") or not?\n", .{});
 
-        const s_user_txt = user_input(io, s_empty_buff) orelse return;
+        const s_user_txt = try user_input(io, s_empty_buff);
         if (std.mem.eql(u8, s_user_txt, "help")) {
             print("plant helped, health: {d}\n", .{self.n_health});
         } else {
@@ -54,49 +54,73 @@ const Plant = struct {
         }
     }
 
-    pub fn help(self: *@This(), io: std.Io, day: u8, s_empty_buff: []u8) void {
+    pub fn help(self: *@This(), io: std.Io, day: u8, s_empty_buff: []u8) !void {
         if (debugMode) print("Will be using the umbrella = {any}\n", .{b_will_use_umbrella});
 
         switch (day) {
             0 => print("Two small leaves poke out from the dirt. As you lean in closer, the sprout starts jittering violently. The closer you get, the more it moves.\n", .{}),
             1 => print("Under the leaves, a green shoot has risen from the soil, about an inch tall. It notices you and starts bending ever-so-slightly, first to the right, straightening upright, and then bending once more to the left. It continues repeating this movement, steadily and smoothly. Right, left, right, left, right, left.\n", .{}),
-            2 => print("Since yesterday, it has trippled in size. There is small bud on the top today, no larger than a pinhead. It turns to you and begins to point before shaking. Shaking becomes a vibrating and then the vibrating almost dissapears. What's left is a soft blur around the stalk, like how a guitar string looks after being plucked. A low-pitched sound is coming from it's general direction.\nYou bend down to hear the sound better, but it starts getting quieter before it stops. You cup your ear, but still, nothing happens.\nStrangely, it is still pointing at you, then it starts making sound again:\n\"Is water good for me?\" \n", .{}),
-            3 => print("It's about 6 or so inches tall now, more leaves have appeared, and the the bud has swollen up to the size of an olive. Nothing happens when you walk closer. A white card sits on the ground, resting on the stem of the plant. You look closer.\n\nMy Fanart:\n\no|<\n", .{}),
+            2 => {
+                print("Since yesterday, it has trippled in size. There is small bud on the top today, no larger than a pinhead. It turns to you and begins to point before shaking. Shaking becomes a vibrating and then the vibrating almost dissapears. What's left is a soft blur around the stalk, like how a guitar string looks after being plucked. A low-pitched sound is coming from it's general direction.\n", .{});
+                try io.sleep(.fromMilliseconds(75), .awake);
+                print("You bend down to hear the sound better, but it starts getting quieter before it stops. You cup your ear, but still, nothing happens.\n", .{});
+                try io.sleep(.fromMilliseconds(75), .awake);
+                print("Strangely, it is still pointing at you, then it starts making sound again:\n", .{});
+                try io.sleep(.fromMilliseconds(75), .awake);
+                print("\"Is water good for me?\"\n", .{});
+            },
+            3 => {
+                print("It's about 6 or so inches tall now, more leaves have appeared, and the the bud has swollen up to the size of an olive. Nothing happens when you walk closer. A white card sits on the ground, resting on the stem of the plant. You look closer.\n", .{});
+                try io.sleep(.fromMilliseconds(75), .awake);
+                print("My Fanart:\n", .{});
+                try io.sleep(.fromMilliseconds(75), .awake);
+                print("\no|<\n", .{});
+            },
             4 => print("It's a whole foot tall now. The grape-sized bud doesn't even look at you, simply pointing towards the sun like a normal plant.\n", .{}),
-            else => print("else", .{}),
+            else => print("else detected, day error from help()", .{}),
         }
+        try io.sleep(.fromMilliseconds(75), .awake);
 
         print("What will you do? > ", .{});
-        const action = user_input(io, s_empty_buff) orelse {
+        const action = user_input(io, s_empty_buff) catch |err| {
             print("that isn't a valid input RAHH, from HELP()\n", .{});
-            return;
+            return err;
         };
         print("\n", .{});
+        try io.sleep(.fromMilliseconds(75), .awake);
 
         if (self.o_desire != .water and
             !std.mem.eql(u8, action, "\n")) print("You {s}-ed\n", .{action});
         if (self.o_desire != .water and
             std.mem.eql(u8, action, "\n")) print("I think you pressed enter on accident. I don't care, that's still a wrong answer.\n", .{});
+        try io.sleep(.fromMilliseconds(300), .awake);
+
         if (std.mem.eql(u8, action, "pet") and
             self.o_desire == .pet)
         {
             print("The jittering stops.\n", .{});
+            try io.sleep(.fromMilliseconds(75), .awake);
         } else if (std.mem.eql(u8, action, "story") and
             self.o_desire == .story)
         {
             print("The waving stops.\n", .{});
+            try io.sleep(.fromMilliseconds(75), .awake);
         } else if (std.mem.eql(u8, action, "answer") and
             self.o_desire == .answer)
         {
             b_will_use_umbrella = false;
             print("\"Usually it's fine, I only want to give you good water. It's refreshing.\"\n", .{});
+            try io.sleep(.fromMilliseconds(75), .awake);
             print("\"Oh, I had an umbrella ready.\" *pulls out umbrella from literally nowhere* \"You know, in case you poured water on me to kill me.\"\n", .{});
+            try io.sleep(.fromMilliseconds(75), .awake);
             print("\"Yeah, you don't need that. Water's pretty chill actually. Do you want some?\"\n", .{});
             print("The questions stop.\n", .{});
+            try io.sleep(.fromMilliseconds(75), .awake);
         } else if (std.mem.eql(u8, action, "goodjob") and
             self.o_desire == .show_art)
         {
             print("No noticeable change can be seen in the plant. You pin the card to the fridge alongside the bills.\n", .{});
+            try io.sleep(.fromMilliseconds(75), .awake);
             self.n_health += 1;
             // it already increments every day so this lets you know
             // that praising the plant makes it feel happy or whatever
@@ -105,17 +129,24 @@ const Plant = struct {
             !b_will_use_umbrella)
         {
             print("Water falls, on the plant and its leaves until it finally reaches the ground around it.\n", .{});
+            try io.sleep(.fromMilliseconds(75), .awake);
             print("The bud opens.\n", .{});
+            try io.sleep(.fromMilliseconds(75), .awake);
             print("You watered the plant.\n", .{});
+            try io.sleep(.fromMilliseconds(75), .awake);
         } else if (std.mem.eql(u8, action, "water") and
             self.o_desire == .water and
             b_will_use_umbrella)
         {
             print("The plant starts making a high-pitched screeching sound. Startled, you pull away and find an umbrella being clutched tightly by one of the plants leaves. None of the water got to the plant. You try a few different angles, maybe the top is the wrong way, but the umbrella is used to sheild itself from the stream of water. After about 10 different tries, an idea comes to you.\n\n", .{});
+            try io.sleep(.fromMilliseconds(75), .awake);
             print("After scooping up a bit of water in both hands, you try tossing the water at the plant from opposite sides. The plant keeps trying to block the water by spinning with the umbrella like a fan. Once, twice, thrice... It goes so fast it actually succeeds, however, the twisting has strained the stem.\n\n", .{});
+            try io.sleep(.fromMilliseconds(75), .awake);
             print("The stalk tips and everything except for 2 small leaves at the base. Almost everything else above ground tips over the way a tall tree would. It lies there, motionless.", .{});
+            try io.sleep(.fromMilliseconds(75), .awake);
         } else {
             if (debugMode) print("wrong input, hurting plant now\n", .{});
+            try io.sleep(.fromMilliseconds(75), .awake);
             self.hurtPlant(day);
         }
     }
@@ -166,14 +197,14 @@ const Plant = struct {
 };
 
 // mostly cpy and paste from the parrot
-pub fn user_input(io: std.Io, s_txt: []u8) ?[]const u8 { // returns arr of chars
+pub fn user_input(io: std.Io, s_txt: []u8) ![]const u8 { // returns arr of chars
     const stdin = std.Io.File.stdin();
 
     var a_buff: [1024]u8 = undefined;
     var o_reader = stdin.reader(io, &a_buff);
-    const s_line = o_reader.interface.takeDelimiterExclusive('\n') catch {
+    const s_line = o_reader.interface.takeDelimiterExclusive('\n') catch |err| {
         print("\n\ninput error, toodles.\n\n", .{});
-        return null;
+        return err;
     };
 
     // lol so i had problems with the length of the string again
@@ -202,7 +233,7 @@ pub fn user_input(io: std.Io, s_txt: []u8) ?[]const u8 { // returns arr of chars
     return s_txt[0..n_len];
 }
 
-pub fn read(day: u8) void {
+pub fn read(io: std.Io, day: u8) !void {
     if (debugMode) print("do i know what day it is today? {any}\n", .{day});
     // i tried putting []u8 as the type but then the compiler said
     // it received "*const [156:0]u8" rather than []u8 so i
@@ -214,7 +245,8 @@ pub fn read(day: u8) void {
     // spaces so the message length is always the same
     // and i dont have that inferring problem
     //
-    print("You read a book about gardening, the pages are ripped, but you find a section saying:\n", .{});
+    print("You read a book about gardening, the pages are ripped, but you find a section saying:\n\n", .{});
+    try io.sleep(.fromMilliseconds(75), .awake);
     const hint: *const [323]u8 = switch (day) {
         // by day 5, the player will know what to do
         0 => "The flora of the earth require sunliGht, carbon dioxide, and \"water\" to photosynthesize. When cooped up indoors, humans are the way they get that last one.\n\nRecent scientific research has gathered that certain plants dOn't necessarily need daily watering, but daily love.                                                    ",
@@ -229,6 +261,7 @@ pub fn read(day: u8) void {
         else => "                                                                                                                                                                                                                                                                                                                             error\n",
     };
     print("{s}\n", .{hint});
+    try io.sleep(.fromMilliseconds(75), .awake);
 }
 
 pub fn main(init: std.process.Init) !void {
@@ -239,7 +272,8 @@ pub fn main(init: std.process.Init) !void {
     const s_txt_space = try alloc.alloc(u8, 1028);
     defer alloc.free(s_txt_space);
 
-    print("title: bleh\n", .{});
+    print("---W a t e r---T h e---P l a n t---\n", .{});
+    try io.sleep(.fromMilliseconds(600), .awake);
 
     var n_day: u8 = 0;
     var myplant = Plant{
@@ -248,39 +282,38 @@ pub fn main(init: std.process.Init) !void {
         // if not then we panic i think
         .o_desire = undefined,
     };
-    print("debugMode? > ", .{});
-    const claim_to_godhood = user_input(io, s_txt_space) orelse {
-        print("input error, main()\n", .{});
-        return;
-    };
-    if (std.mem.eql(u8, claim_to_godhood, "yes")) debugMode = true;
+    print("Input admin password or press enter to continue > ", .{});
+    const claim_to_godhood = try user_input(io, s_txt_space);
+    if (std.mem.eql(u8, claim_to_godhood, "bleh")) debugMode = true; // old title was "bleh" so this is officially an inside joke now bc i accidentally showed that version to the playtester
+    try io.sleep(.fromMilliseconds(75), .awake);
 
-    print("Health: {d}.\n", .{myplant.n_health});
+    print("\n\nHealth: {d}.\n", .{myplant.n_health});
+    try io.sleep(.fromMilliseconds(75), .awake);
 
     while (true) {
         myplant.setDesire(n_day);
         print("\n-----------------------------------------\n", .{});
+        try io.sleep(.fromMilliseconds(75), .awake);
         print("\nIt is day {d} today.\nDo you want to help the plant grow (\"a\") or seek guidance (\"b\")?\n", .{n_day});
+        try io.sleep(.fromMilliseconds(75), .awake);
         print("a/b ?\n", .{});
 
-        const s_user_txt = user_input(io, s_txt_space) orelse {
-            print("input error, main()\n", .{});
-            return;
-        };
+        const s_user_txt = try user_input(io, s_txt_space);
         if (std.mem.eql(u8, s_user_txt, "bye")) {
             break;
         }
         print("\n", .{});
+        try io.sleep(.fromMilliseconds(75), .awake);
 
         if (std.mem.eql(u8, s_user_txt, "a")) {
             if (debugMode) print("CURRENT STATE BEFORE HELP: \n{f}\n", .{myplant});
             // myplant.debugHelp(io, n_day, s_txt_space); // obsolete but like, wait do we just keep this around for posterity or do we just say it's in the git history and that's it?
-            myplant.help(io, n_day, s_txt_space);
+            try myplant.help(io, n_day, s_txt_space);
         } else if (std.mem.eql(u8, s_user_txt, "b")) {
             if (debugMode) print("CURRENT STATE BEFORE BOOK: \n{f}\n", .{myplant});
             if (debugMode) print("{s}\n", .{s_user_txt});
 
-            read(n_day);
+            try read(io, n_day);
 
             if (debugMode) print("you read a bit, but you didn't help the plant\n", .{});
             myplant.hurtPlant(n_day);
@@ -288,12 +321,17 @@ pub fn main(init: std.process.Init) !void {
             print("Oof that's not an option, anyway it's the next day now and you didn't help the plant\n", .{});
             myplant.hurtPlant(n_day);
         }
-        print("\n", .{});
+        try io.sleep(.fromMilliseconds(75), .awake);
 
-        if (myplant.n_health == 0) break;
-        myplant.healPlant();
+        if (myplant.n_health != 0) myplant.healPlant();
         if (debugMode) print("DAYEND, plant healed unless you commented it out\n", .{});
         print("After day {d}, health: {d}.\n", .{ n_day, myplant.n_health });
+        // i want something slower than just a 500ms sleep
+        // health is important and the player should read it
+        print("Press enter to continue > ", .{});
+        _ = try user_input(io, s_txt_space);
+        if (myplant.n_health == 0) break;
+
         n_day += 1;
         if (n_day >= 5) break;
     }
@@ -308,6 +346,7 @@ pub fn main(init: std.process.Init) !void {
 
     // end for normal ppl
     const s_dead_flower = // how does one draw a rosebud without ai genning one
+        \\
         \\             __
         \\        _   / /|
         \\       |\\  \/_/
@@ -316,9 +355,9 @@ pub fn main(init: std.process.Init) !void {
         \\   ____,__/__,_____,______)/\
         \\   -,------,----,-----,---,\/
         \\credit jgs
-        \\
     ;
     const s_vibrant_flower =
+        \\
         \\     _,--._.-,
         \\    /\_r-,\_ )
         \\ .-.) _;='_/ (.;
@@ -336,7 +375,8 @@ pub fn main(init: std.process.Init) !void {
     ;
 
     if (myplant.n_health == 0) {
-        print("{s}\n", .{s_dead_flower});
+        print("{s}\n\n", .{s_dead_flower});
+        try io.sleep(.fromMilliseconds(75), .awake);
         switch (n_day) {
             2 => print("Friendly reminder that this is the death message you get when you literally do nothing but spam the enter key. If you want to die so badly then just do that next time.\n", .{}),
             3 => print("Obviously, you haven't been reading the hints that closely. There is *no space* for error.\n", .{}),
@@ -345,6 +385,8 @@ pub fn main(init: std.process.Init) !void {
         }
     }
     if (myplant.n_health != 0) print("{s}\n", .{s_vibrant_flower});
-    print("Press enter to end game > ", .{});
-    _ = user_input(io, s_txt_space); //
+    try io.sleep(.fromMilliseconds(75), .awake);
+
+    print("Press enter to continue > ", .{});
+    _ = try user_input(io, s_txt_space);
 }
