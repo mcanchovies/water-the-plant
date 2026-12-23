@@ -240,7 +240,6 @@ pub fn user_input(io: std.Io, s_txt: []u8) ![]const u8 { // returns arr of chars
     const n_len = if (s_clean.len > N_MAX_CHARS) N_MAX_CHARS else s_clean.len;
 
     std.mem.copyForwards(u8, s_txt, s_clean[0..n_len]);
-    if (std.mem.eql(u8, s_txt, "bye"));
     return s_txt[0..n_len];
 }
 
@@ -307,7 +306,9 @@ pub fn main(init: std.process.Init) !void {
     try io.sleep(.fromMilliseconds(75), .awake);
 
     while (b_ok_has_been_typed) {
-        print("\n\nHealth: {d}.\n", .{myplant.n_health});
+        n_day = 0;
+        myplant.n_health = 6;
+        print("\n\nPlant health: {d}.\n", .{myplant.n_health});
         try io.sleep(.fromMilliseconds(75), .awake);
 
         while (true) {
@@ -332,10 +333,10 @@ pub fn main(init: std.process.Init) !void {
 
                 try read(io, n_day);
 
-                if (b_debugMode) print("you read a bit, but you didn't help the plant\n", .{});
+                if (b_debugMode) print("you read a bit, but you didn't help the plant.\n", .{});
                 myplant.hurtPlant(n_day);
             } else {
-                print("Oof that's not an option, anyway it's the next day now and you didn't help the plant\n", .{});
+                print("Oof that's not an option, anyway it's the next day now and you didn't help the plant.\n", .{});
                 myplant.hurtPlant(n_day);
             }
             try io.sleep(.fromMilliseconds(75), .awake);
@@ -404,8 +405,9 @@ pub fn main(init: std.process.Init) !void {
         if (myplant.n_health != 0) print("{s}\n", .{s_vibrant_flower});
         try io.sleep(.fromMilliseconds(75), .awake);
 
-        print("Press enter to continue > ", .{});
-        _ = try user_input(io, s_txt_space);
+        print("Press enter to continue or \"exit\" to stop playing > ", .{});
+        const continue_text: []const u8 = try user_input(io, s_txt_space);
+        if (std.mem.eql(u8, continue_text, "exit")) break else print("\nRestarting the game...\n", .{});
     }
     if (!b_ok_has_been_typed) {
         print("You are getting this message because you didn't type ok. If you would like to play, please restart the game and type what is inside the quotation marks to start.\n", .{});
