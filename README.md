@@ -1,1 +1,13 @@
-wip, if you wanna try using zig 0.16.0 to `zig build run` this at root then you can, you will get a text prompt and some debug text (unless you're on powershell, then you will get an error bc this was made with wsl)
+Water The Plant
+---
+
+This is a short terminal game where you take about 5 days to grow a plant. 
+
+### Build from Source
+If you would like to build from source, this version is written in Zig 0.16. It's as simple as cloning,
+`git clone https://github.com/mcanchovies/water-the-plant`
+entering the root of the project, and building.
+`zig build run`
+This outputs an executable binary in the folder `zig-out/bin`
+
+I didn't bother to migrate to Zig 0.17. It's like 417 lines of code printing to the terminal so it shouldn't be that complicated to do.

@@ -3,7 +3,6 @@ const print = std.debug.print;
 
 // passing this around in params is a pain, this is just better here, right?
 const N_MAX_CHARS: u8 = 32;
-var b_bye_has_been_typed = false;
 var b_debugMode: bool = false;
 
 // first written struct, eeeeek!
@@ -72,7 +71,7 @@ const Plant = struct {
             3 => {
                 print("It's about 6 or so inches tall now, more leaves have appeared, and the the bud has swollen up to the size of an olive. Nothing happens when you walk closer. A white card sits on the ground, resting on the stem of the plant. You look closer and see a stick figure.\n", .{});
                 try io.sleep(.fromMilliseconds(75), .awake);
-                print("My Fanart:\n", .{});
+                print("\nMy Fanart:\n", .{});
                 print("o|<\n\n", .{});
             },
             4 => print("It's a whole foot tall now. The grape-sized bud doesn't even look at you, simply pointing towards the sun like a normal plant.\n", .{}),
@@ -396,10 +395,10 @@ pub fn main(init: std.process.Init) !void {
             print("{s}\n\n", .{s_dead_flower});
             try io.sleep(.fromMilliseconds(75), .awake);
             switch (n_day) {
-                2 => print("Friendly reminder that this is the death message you get when you literally do nothing. If you arrived here by doing more than nothing, then that is simply a testament to how horrible you are playing right now.\n", .{}),
-                3 => print("Obviously, you haven't been reading the hints that closely. The book hides a secret code.\n", .{}),
-                4 => print("Allow me to hand you the diploma from Horrible Gardener's University for your degree in Trying Really Really Hard Not To Kill Plants And Still Failing Somehow.\n", .{}),
-                else => print("haxxor detected\n", .{}),
+                2 => print("Friendly reminder that this is the death message you get when you literally do nothing. If you arrived here by doing more than nothing, then that is simply a testament to how horrible you are playing right now.\n\n", .{}),
+                3 => print("Obviously, you haven't been reading the hints that closely. The book hides a secret code.\n\n", .{}),
+                4 => print("Allow me to hand you the diploma from Horrible Gardener's University for your degree in Trying Really Really Hard Not To Kill Plants And Still Failing Somehow.\n\n", .{}),
+                else => print("haxxor detected or more likely something bad happened >:c\n\n", .{}),
             }
         }
         if (myplant.n_health != 0) print("{s}\n", .{s_vibrant_flower});
