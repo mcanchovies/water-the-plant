@@ -58,18 +58,18 @@ const Plant = struct {
 
         switch (day) {
             0 => print("Two small leaves poke out from the dirt. As you lean in closer, the sprout starts jittering violently. The closer you get, the more it moves.\n", .{}),
-            1 => print("Under the leaves, a green shoot has risen from the soil, about an inch tall. It notices you and starts bending ever-so-slightly, first to the right, straightening upright, and then bending once more to the left. It continues repeating this movement, steadily and smoothly. Right, left, right, left, right, left.\n", .{}),
+            1 => print("Under the leaves, a green shoot has risen from the soil, about an inch tall. It notices you and starts bending ever so slightly, first to the right, straightening upright, and then bending once more to the left. It continues repeating this movement, steadily and smoothly. Right, left, right, left, right, left.\n", .{}),
             2 => {
-                print("Since yesterday, it has tripled in size. There is small bud on the top today, no larger than a pinhead. It turns to you and begins to point before shaking. Shaking becomes a vibrating and then the vibrating almost disappears. What's left is a soft blur around the stalk, like how a guitar string looks after being plucked. A low-pitched sound is coming from it's general direction.\n", .{});
+                print("Since yesterday, it has tripled in size. There is a small bud on the top today, no larger than a pinhead. It turns to you and begins to point before shaking. Shaking becomes a vibrating, and then the vibrating almost disappears. What's left is a soft blur around the stalk, like how a guitar string looks after being plucked. A low-pitched sound is coming from its general direction.\n", .{});
                 try io.sleep(.fromMilliseconds(75), .awake);
                 print("You bend down to hear the sound better, but it starts getting quieter before it stops. You cup your ear, but still, nothing happens.\n", .{});
                 try io.sleep(.fromMilliseconds(75), .awake);
-                print("Strangely, it is still pointing at you, then it starts making sound again. In a soft voice you hear the words:\n", .{});
+                print("Strangely, it is still pointing at you. Then it starts making sound again. In a soft voice, you hear the words:\n", .{});
                 try io.sleep(.fromMilliseconds(75), .awake);
                 print("\"Is water good for me?\"\n", .{});
             },
             3 => {
-                print("It's about 6 or so inches tall now, more leaves have appeared, and the the bud has swollen up to the size of an olive. Nothing happens when you walk closer. A white card sits on the ground, resting on the stem of the plant. You look closer and see a stick figure.\n", .{});
+                print("It's about 6 or so inches tall now. More leaves have appeared, and the bud has swollen up to the size of an olive. Nothing happens when you walk closer. A white card sits on the ground, resting on the stem of the plant. You look closer and see a stick figure.\n", .{});
                 try io.sleep(.fromMilliseconds(75), .awake);
                 print("\nMy Fanart:\n", .{});
                 print("o|<\n\n", .{});
@@ -90,7 +90,7 @@ const Plant = struct {
         if (self.o_desire != .water and
             !std.mem.eql(u8, action, "\n")) print("You {s}-ed\n", .{action});
         if (self.o_desire != .water and
-            std.mem.eql(u8, action, "\n")) print("I think you pressed enter on accident. I don't care, that's still a wrong answer.\n", .{});
+            std.mem.eql(u8, action, "\n")) print("I think you pressed enter on accident. I don't care. That's still a wrong answer.\n", .{});
         try io.sleep(.fromMilliseconds(300), .awake);
 
         if (std.mem.eql(u8, action, "pet") and
@@ -107,18 +107,20 @@ const Plant = struct {
             self.o_desire == .answer)
         {
             b_will_use_umbrella = false;
-            print("\"Usually it's fine, I only want to give you good water. It's refreshing.\"\n", .{});
+            print("\"Usually it's fine. I only want to give you good water. It's refreshing.\"\n", .{});
             try io.sleep(.fromMilliseconds(75), .awake);
             print("\"Oh, I had an umbrella ready.\" *pulls out umbrella from literally nowhere* \"You know, in case you poured water on me to kill me.\"\n", .{});
             try io.sleep(.fromMilliseconds(75), .awake);
-            print("\"Yeah, you don't need that. Water's pretty chill actually. Do you want some?\"\n", .{});
+            print("\"Yeah, you don't need that. Water's pretty chill, actually. Do you want some?\"\n", .{});
             print("The questions stop.\n", .{});
             try io.sleep(.fromMilliseconds(75), .awake);
-        } else if ((std.mem.eql(u8, action, "good job") or
-            std.mem.eql(u8, action, "GOOD JOB")) and
-            self.o_desire == .show_art)
+        } else if (std.mem.eql(u8, action, "good job") or
+            std.mem.eql(u8, action, "goodjob") or
+            std.mem.eql(u8, action, "GOODJOB") or
+            std.mem.eql(u8, action, "GOOD JOB") and
+                self.o_desire == .show_art)
         {
-            print("You decide to pin the card to the fridge alongside the bills and hear an ecstatic rustling of leaves behind you. The sound stops almost immediately, you suppose the plant is satisfied.\n", .{});
+            print("You decide to pin the card to the fridge alongside the bills and hear an ecstatic rustling of leaves behind you. The sound stops almost immediately. You suppose the plant is satisfied.\n", .{});
             try io.sleep(.fromMilliseconds(75), .awake);
             self.n_health += 1;
             // it already increments every day so this lets you know
@@ -127,7 +129,7 @@ const Plant = struct {
             self.o_desire == .water and
             !b_will_use_umbrella)
         {
-            print("Water falls, on the plant and its leaves until it finally reaches the ground around it.\n", .{});
+            print("Water falls on the plant and its leaves until it finally reaches the ground around it.\n", .{});
             try io.sleep(.fromMilliseconds(75), .awake);
             print("The bud opens.\n", .{});
             try io.sleep(.fromMilliseconds(75), .awake);
@@ -137,9 +139,9 @@ const Plant = struct {
             self.o_desire == .water and
             b_will_use_umbrella)
         {
-            print("The plant starts making a high-pitched screeching sound. Startled, you pull away and find an umbrella being clutched tightly between some of the plants leaves. None of the water got to the plant. You try a few different angles (maybe the top is the wrong place to do it) but the umbrella is used to sheild from the stream of water. ten different tries later, an idea comes to you.\n\n", .{});
+            print("The plant starts making a high-pitched screeching sound. Startled, you pull away and find an umbrella being clutched tightly between some of the plant's leaves. None of the water got to the plant. You try a few different angles (maybe the top is the wrong place to do it), but the umbrella is used to shield it from the stream of water. Ten different tries later, an idea comes to you.\n\n", .{});
             try io.sleep(.fromMilliseconds(75), .awake);
-            print("After scooping up a bit of water in your right hand and then your left hand, you toss the water at the plant from opposite sides. Despite this, the plant keeps trying to block the water by spinning around like a fan. Once, twice, thrice... The umbrella is going so fast it actually succeeds in avoiding all the water, however, the twisting has strained the stem.\n\n", .{});
+            print("After scooping up a bit of water in your right hand and then your left hand, you toss the water at the plant from opposite sides. Despite this, the plant keeps trying to block the water by spinning around like a fan. Once, twice, thrice... The umbrella is going so fast it actually succeeds in avoiding all the water; however, the twisting has strained the stem.\n\n", .{});
             try io.sleep(.fromMilliseconds(75), .awake);
             print("The stalk tips and everything except for two small leaves at the base. Almost everything else above ground tips over the way a tall tree would. It lies there, motionless.\n", .{});
             try io.sleep(.fromMilliseconds(75), .awake);
@@ -254,19 +256,19 @@ pub fn read(io: std.Io, day: u8) !void {
     // spaces so the message length is always the same
     // and i dont have that inferring problem
     //
-    print("You read a book about gardening, the pages are ripped, but you find a section saying:\n\n", .{});
+    print("You read a book about gardening. The pages are ripped, but you find a section saying:\n\n", .{});
     try io.sleep(.fromMilliseconds(75), .awake);
     const hint: *const [323]u8 = switch (day) {
         // by day 5, the player will know what to do
         0 => "The flora of the earth require sunliGht, carbon dioxide, and \"water\" to photosynthesize. When cooped up indoors, humans are the way they get that last one.\n\nRecent scientific research has gathered that certain plants dOn't necessarily need daily watering, but daily love.                                                    ",
         // let's tell the player what they SHOULD have done on day 0
-        1 => "Calm down a scared or ecstatic plant with a simple \"pet\" on the tOp or on any of the outer leaves. \nDo not be alarmeD if your little green friend shakes a bit, it's probably overJoyed at the sight of you!                                                                                                                       ",
+        1 => "Calm down a scared or ecstatic plant with a simple \"pet\" on the tOp or on any of the outer leaves. \nDo not be alarmeD if your little green friend shakes a bit. It's probably overJoyed at the sight of you!                                                                                                                       ",
         // let's skip day 1 and do day 2
-        2 => "Plants are neither malicious nor deceptive, but curious. A vine searches for a branch to latch onto, a potato might reach out until it finds sOil, but some special plants simply ask questions aBout the world around them. Take care to sincerely \"answer\" your plant with gentle yet precise words and a smile on your face.    ",
+        2 => "Plants are neither malicious nor deceptive, but curious. A vine searches for a branch to latch onto, a potato might reach out until it finds sOil, and some special plants simply ask questions aBout the world around them. Take care to sincerely \"answer\" your plant with gentle yet precise words and a smile on your face.    ",
         // now we do day 1
         3 => "Help your plant learn about the outside world by telling a \"story\". Freshwater lakes, rainstorms, and snow melting are especially informative. You can tell your plant wants to hear a story when it sways from side to side, as if it was waving hello to you.                                                                    ",
         // day 3 hint
-        4 => "Creativity among plants is still being studied. Scientists do not agree on where the pencil and paper come from, but the resulting output is often non-trivial and personal in nature. A simple \"goodjob\" will make any plant\'s day.                                                                                               ",
+        4 => "Creativity among plants is still being studied. Scientists do not agree on where the pencil and paper come from, but the resulting output is often non-trivial and personal in nature. A simple \"good job\" will make any plant\'s day.                                                                                              ",
         else => "                                                                                                                                                                                                                                                                                                                             error\n",
     };
     print("{s}\n", .{hint});
@@ -335,7 +337,7 @@ pub fn main(init: std.process.Init) !void {
                 if (b_debugMode) print("you read a bit, but you didn't help the plant.\n", .{});
                 myplant.hurtPlant(n_day);
             } else {
-                print("Oof that's not an option, anyway it's the next day now and you didn't help the plant.\n", .{});
+                print("Oof, that's not an option. Anyway, it's the next day now, and you didn't help the plant.\n", .{});
                 myplant.hurtPlant(n_day);
             }
             try io.sleep(.fromMilliseconds(75), .awake);
@@ -395,8 +397,8 @@ pub fn main(init: std.process.Init) !void {
             print("{s}\n\n", .{s_dead_flower});
             try io.sleep(.fromMilliseconds(75), .awake);
             switch (n_day) {
-                2 => print("Friendly reminder that this is the death message you get when you literally do nothing. If you arrived here by doing more than nothing, then that is simply a testament to how horrible you are playing right now.\n\n", .{}),
-                3 => print("Obviously, you haven't been reading the hints that closely. The book hides a secret code.\n\n", .{}),
+                2 => print("Friendly reminder that this is the death message you get when you literally do nothing. If you arrived here by doing more than nothing, then that is simply a testament to how horribly you are playing right now.\n\n", .{}),
+                3 => print("Obviously, you haven't been reading the hints that closely, because the book hides a secret code. It is seven letters long.\n\n", .{}),
                 4 => print("Allow me to hand you the diploma from Horrible Gardener's University for your degree in Trying Really Really Hard Not To Kill Plants And Still Failing Somehow.\n\n", .{}),
                 else => print("haxxor detected or more likely something bad happened >:c\n\n", .{}),
             }
@@ -409,7 +411,7 @@ pub fn main(init: std.process.Init) !void {
         if (std.mem.eql(u8, continue_text, "exit")) break else print("\nRestarting the game...\n", .{});
     }
     if (!b_ok_has_been_typed) {
-        print("You are getting this message because you didn't type ok. If you would like to play, please restart the game and type what is inside the quotation marks to start.\n", .{});
+        print("You are getting this message because you didn't type \"ok\". If you would like to play, please restart the game and type what is inside the quotation marks to start.\n", .{});
         print("Press enter when finished reading > ", .{});
         _ = try user_input(io, s_txt_space);
     }
